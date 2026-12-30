@@ -86,9 +86,9 @@
       return externalLink(url);
     });
     text = esc(text)
-      .replace(/'''''(.*?)'''''/g, "<strong><em>$1</em></strong>")
-      .replace(/'''(.*?)'''/g, "<strong>$1</strong>")
-      .replace(/''(.*?)''/g, "<em>$1</em>")
+      .replace(/(?:&#39;){5}(.*?)(?:&#39;){5}/g, "<strong><em>$1</em></strong>")
+      .replace(/(?:&#39;){3}(.*?)(?:&#39;){3}/g, "<strong>$1</strong>")
+      .replace(/(?:&#39;){2}(.*?)(?:&#39;){2}/g, "<em>$1</em>")
       .replace(/<nowiki>([\s\S]*?)<\/nowiki>/gi, "$1")
       .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
       .replace(/&lt;(\/?)(b|strong|i|em|u|s|small|big|center|sup|sub|code|h[1-6])\b[^&]*?&gt;/gi, function (tag, closing, name) {
@@ -96,7 +96,9 @@
         return closing ? "</" + mapped + ">" : "<" + mapped + ">";
       })
       .replace(/&lt;\/?(?:div|span|table|tbody|thead|tr|th|td|p|gallery|ref|references|includeonly|noinclude|onlyinclude|mainpage-endcolumn)\b[^&]*?&gt;/gi, "");
-    return text.replace(/\u0001(\d+)\u0002/g, function (_, index) { return saved[Number(index)] || ""; });
+    return text
+      .replace(/\u0001(\d+)\u0002/g, function (_, index) { return saved[Number(index)] || ""; })
+      .replace(/\u0007/g, "|");
   }
 
   function mediaPlaceholder(name, label) {
@@ -107,13 +109,17 @@
   function templateBlock(source) {
     const parts = source.split("|");
     const name = parts.shift().trim().replace(/^#.*$/, "Funkcja wiki");
-    const fields = [];
+    const rows = [];
     parts.forEach(function (part) {
       const at = part.indexOf("=");
-      if (at > 0) fields.push("<dt>" + esc(part.slice(0, at).trim()) + "</dt><dd>" + inline(part.slice(at + 1).trim()) + "</dd>");
+      if (at > 0) {
+        rows.push("<tr><th scope=\"row\">" + esc(part.slice(0, at).trim()) +
+          "</th><td>" + inline(part.slice(at + 1).trim()) + "</td></tr>");
+      }
     });
-    if (!fields.length) return '<div class="wiki-note">' + esc(name) + '</div>';
-    return '<details class="wiki-infobox" open><summary>' + esc(name) + '</summary><dl>' + fields.join("") + '</dl></details>';
+    if (!rows.length) return '<div class="wiki-note">' + esc(name) + '</div>';
+    return '<aside class="wiki-infobox"><table class="wiki-infobox-table"><caption>' +
+      esc(name) + "</caption><tbody>" + rows.join("") + "</tbody></table></aside>";
   }
 
   function parseInline(text) {
@@ -125,7 +131,9 @@
         if (/^(SITENAME|PAGENAME)$/i.test(trimmed)) {
           return trimmed.toUpperCase() === "SITENAME" ? "Krawiecpedia Wiki" : "";
         }
-        if (/^(?:!|=|-\s*)$/.test(trimmed)) return "";
+        if (trimmed === "!") return "\u0007";
+        if (trimmed === "=") return "=";
+        if (/^-\s*$/.test(trimmed)) return "";
         const token = "\u0003" + templates.length + "\u0004";
         templates.push(templateBlock(source));
         return token;
@@ -156,10 +164,15 @@
 
   function renderTable(lines) {
     let html = '<table class="wiki-table"><tbody>';
+    let caption = "";
     let rowOpen = false;
     lines.forEach(function (line) {
       const trim = line.trim();
-      if (trim.startsWith("|-")) {
+      if (trim === "|}") {
+        return;
+      } else if (trim.startsWith("|+")) {
+        caption = "<caption>" + parseInline(trim.slice(2).replace(/^[^|]*\|/, "")) + "</caption>";
+      } else if (trim.startsWith("|-")) {
         if (rowOpen) html += "</tr>";
         html += "<tr>";
         rowOpen = true;
@@ -172,11 +185,50 @@
       }
     });
     if (rowOpen) html += "</tr>";
-    return html + "</tbody></table>";
+    return html.replace("<tbody>", caption + "<tbody>") + "</tbody></table>";
+  }
+
+  function flattenTemplateLines(source) {
+    let output = "";
+    let index = 0;
+    while (index < source.length) {
+      if (source.slice(index, index + 2) !== "{{") {
+        output += source[index];
+        index++;
+        continue;
+      }
+      let depth = 0;
+      let end = index;
+      while (end < source.length) {
+        if (source.slice(end, end + 2) === "{{") {
+          depth++;
+          end += 2;
+        } else if (source.slice(end, end + 2) === "}}") {
+          depth--;
+          end += 2;
+          if (depth === 0) break;
+        } else {
+          end++;
+        }
+      }
+      if (depth !== 0) {
+        output += source.slice(index);
+        break;
+      }
+      output += source.slice(index, end).replace(/\r?\n[ \t]*/g, " ");
+      index = end;
+    }
+    return output;
   }
 
   function renderWikitext(source) {
-    let text = String(source || "").replace(/<!--[\s\S]*?-->/g, "");
+    let text = flattenTemplateLines(String(source || "").replace(/<!--[\s\S]*?-->/g, ""));
+    const blockquotes = [];
+    text = text.replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, function (_, body) {
+      const marker = "\u0006QUOTE" + blockquotes.length + "\u0006";
+      blockquotes.push(body);
+      return "\n" + marker + "\n";
+    });
     text = text.replace(/<gallery\b[^>]*>([\s\S]*?)<\/gallery>/gi, function (_, body) {
       return "\n\u0005GALLERY" + btoa(unescape(encodeURIComponent(body))) + "\u0005\n";
     });
@@ -216,6 +268,13 @@
         } catch (_) { out.push(""); }
         return;
       }
+      const quoteMatch = line.match(/^\u0006QUOTE(\d+)\u0006$/);
+      if (quoteMatch) {
+        flushPara(); flushList(); flushTable();
+        const quote = blockquotes[Number(quoteMatch[1])].replace(/\r?\n\s*/g, " ").trim();
+        out.push("<blockquote>" + parseInline(quote) + "</blockquote>");
+        return;
+      }
       if (line.startsWith("{|")) { flushPara(); flushList(); flushTable(); table.push(line); return; }
       if (table.length) { table.push(line); if (line.startsWith("|}")) flushTable(); return; }
       if (!line || /^<\/?(?:noinclude|includeonly|onlyinclude|div|center|small|big)\b/i.test(line) || /^<mainpage-/i.test(line)) {
@@ -234,7 +293,6 @@
       if (/^[*#;:]+/.test(line)) { flushPara(); list.push(line); return; }
       flushList();
       if (/^----+$/.test(line)) { flushPara(); out.push("<hr>"); return; }
-      if (/^&lt;blockquote/i.test(esc(line))) { flushPara(); out.push("<blockquote>" + parseInline(line.replace(/<\/?blockquote>/gi, "")) + "</blockquote>"); return; }
       para.push(line.replace(/^\s*:\s*/, ""));
     });
     flushPara(); flushList(); flushTable();
