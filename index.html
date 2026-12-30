@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161b22">
+  <meta name="description" content="Archiwalna, lokalna kopia Krawiecpedii.">
+  <title>Krawiecpedia Wiki</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="pages-data.js?v=2" defer></script>
+  <script src="app.js?v=2" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#page=Krawiecpedia%20Wiki" aria-label="Strona główna Krawiecpedii">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <span class="brand-name">Krawiecpedia <span>Wiki</span></span>
+    </a>
+    <div class="search-wrap">
+      <label class="sr-only" for="site-search">Szukaj w Krawiecpedii</label>
+      <input id="site-search" type="search" placeholder="Szukaj w artykułach..." autocomplete="off">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <div id="search-results" class="search-results" role="listbox" hidden></div>
+    </div>
+    <a class="top-link" href="#page=Krawiecpedia%20Wiki">Strona główna</a>
+  </header>
+
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="Nawigacja">
+      <div class="sidebar-intro">
+        <div class="sidebar-emblem" aria-hidden="true">K</div>
+        <div>
+          <strong>Krawiecpedia</strong>
+          <span>Wszystko w Krawcu, nic poza Krawcem, nic przeciw Krawcu</span>
+        </div>
+      </div>
+      <nav class="side-nav">
+        <span class="nav-caption">NAWIGACJA</span>
+        <a class="side-link active" href="#page=Krawiecpedia%20Wiki"><span aria-hidden="true">⌂</span> Strona główna</a>
+        <a class="side-link" href="#page=Krawiecpedia%20Wiki%3AZasady"><span aria-hidden="true">▤</span> Zasady</a>
+        <a class="side-link" href="#page=Krawiecpedia%20Wiki%3ASzablony"><span aria-hidden="true">▧</span> Szablony</a>
+        <span class="nav-caption nav-caption-pages">ARTYKUŁY</span>
+        <div id="article-nav" class="article-nav"></div>
+        <span class="nav-caption nav-caption-pages">PRZEGLĄDAJ</span>
+        <a class="side-link" href="#browse"><span aria-hidden="true">▦</span> Wszystkie strony <span class="nav-count" id="page-count"></span></a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-dot"></span>
+        <span>Lokalna kopia archiwum<br><b>Treść z eksportu XML</b></span>
+      </div>
+    </aside>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <div class="loading-state">Wczytywanie archiwum…</div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>Krawiecpedia Wiki</span>
+    <span>Archiwalna kopia witryny · treści odtworzone z eksportu XML</span>
+  </footer>
+</body>
+</html>
