@@ -126,6 +126,7 @@ a:hover { color: var(--blue-dark); text-decoration: underline; }
 .sidebar-intro strong { font-size: 13px; }
 .sidebar-intro span { margin-top: 2px; color: #c8ccd1; font-size: 10px; line-height: 1.35; }
 .side-nav { padding-top: 12px; }
+.mobile-browse-link { display: none; }
 .nav-caption { display: block; padding: 4px 8px 6px; color: #a2a9b1; font-size: 10px; font-weight: 700; letter-spacing: .5px; }
 .nav-caption-pages { margin-top: 12px; }
 .side-link {
@@ -238,6 +239,25 @@ h1.page-title { margin: 7px 0 2px; color: #202122; font-size: clamp(25px, 2.4vw,
   .sidebar-intro { padding-bottom: 4px; border: 0; }
   .sidebar-emblem { width: 26px; height: 26px; font-size: 16px; }
   .sidebar-intro span { max-width: 260px; }
+  .mobile-browse-link {
+    display: flex;
+    min-height: 34px;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 0;
+    padding: 6px 8px;
+    border: 1px solid #4a4b4d;
+    border-radius: 3px;
+    background: #34363a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .mobile-browse-link:hover {
+    background: #41444a;
+    color: #fff;
+    text-decoration: none;
+  }
   .side-nav, .sidebar-note { display: none; }
   .breadcrumbs { padding: 8px 10px 4px; }
   .page-card, .browse-card { padding: 13px 10px 22px; }
