@@ -191,6 +191,9 @@ h1.page-title { margin: 7px 0 2px; color: #202122; font-size: clamp(25px, 2.4vw,
 .wiki-infobox-table th { width: 36%; background: #eaecf0; font-weight: 600; }
 .wiki-note { margin: 13px 0; padding: 9px 11px; border-left: 3px solid #8fb4d7; background: #f1f5f9; color: #54595d; font-size: 12px; }
 .wiki-gallery { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 20px; }
+.homepage-image { margin: 16px auto 20px; text-align: center; }
+.homepage-image img { display: block; width: auto; max-width: 100%; max-height: 520px; margin: 0 auto; object-fit: contain; }
+.homepage-image figcaption { margin-top: 5px; color: var(--muted); font-size: 12px; }
 .media-placeholder { display: flex; min-height: 64px; min-width: 150px; max-width: 240px; flex: 1 1 150px; flex-direction: column; justify-content: center; gap: 4px; padding: 9px; border: 1px solid #c8ccd1; border-radius: 0; background: #f8f9fa; color: #54595d; font-size: 10px; }
 .media-placeholder strong { color: #202122; font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
 .media-icon { color: #72777d; font-size: 19px; line-height: 1; }

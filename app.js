@@ -352,7 +352,9 @@
         .replace(/^\|-[^\r\n]*\r?\n?/gm, "")
         .replace(/^!\s*[^|]*\|/gm, "")
         .replace(/^\|\}\s*$/gm, "");
-      return renderWikitext(homepage);
+      const renderedHomepage = renderWikitext(homepage);
+      const image = '<figure class="homepage-image"><img src="obrazy/oswiadczenie.jpeg" alt="Oświadczenie"><figcaption>Oświadczenie</figcaption></figure>';
+      return renderedHomepage.replace("</h1>", "</h1>" + image);
     }
     return renderWikitext(page.text);
   }
